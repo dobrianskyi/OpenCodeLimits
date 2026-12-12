@@ -65,7 +65,12 @@ module.exports = plugin.defineWindow(ctx => {
         render: () => {
             changed.Version()
             const rows = []
-            if (data) rows.push(card("Codex CLI", data.results[0]), card("Claude Code", data.results[1]))
+            if (data) {
+                const [codex, claude] = data.results
+                if (codex) rows.push(card("Codex CLI", codex))
+                if (claude) rows.push(card("Claude Code", claude))
+                if (!rows.length) rows.push(ui.text("No subscriptions detected", { size: 13 }))
+            }
             const status = loading ? "Checking limits…" : failed ? "Could not start. Check Node.js." :
                 data ? "Updated: " + data.time : ""
             rows.push(ui.row({ w: "full", align: "center", gap: 8 }, [

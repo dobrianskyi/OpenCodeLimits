@@ -4,11 +4,10 @@
 
 ## Установка на Linux
 
-Нужны Rune с API плагинов 1.15+, Node.js 20+, Git и GitHub CLI. На новом компьютере войдите в Codex CLI и Claude Code. Плагин использует местные сессии.
+Нужны Rune с API плагинов 1.15+, Node.js 20+, Git. На новом компьютере войдите в Codex CLI, Claude Code или оба приложения. Плагин показывает только установленные CLI из PATH. Если нет ни одного, появится `No subscriptions detected`. Плагин использует местные сессии.
 
 ```sh
-gh auth login  # если ещё не вошли в GitHub
-gh repo clone dobrianskyi/OpenCodeLimits
+git clone https://github.com/dobrianskyi/OpenCodeLimits.git
 cd OpenCodeLimits
 ./install.sh
 ```

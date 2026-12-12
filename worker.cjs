@@ -1,5 +1,6 @@
 const { spawn } = require("node:child_process")
 const { createInterface } = require("node:readline")
+const { statSync, accessSync, constants } = require("node:fs")
 const { readFile } = require("node:fs/promises")
 const { homedir } = require("node:os")
 const { join } = require("node:path")
@@ -21,6 +22,17 @@ function codexWindows(data) {
   return [300, 10080].map(minutes => {
     const w = [limits?.primary, limits?.secondary].find(v => v?.windowDurationMins === minutes)
     return windowInfo(w?.usedPercent, w?.resetsAt * 1000)
+  })
+}
+
+function installed(name) {
+  return (process.env.PATH || "").split(":").some(dir => {
+    if (!dir.startsWith("/")) return false
+    const file = join(dir, name)
+    try {
+      accessSync(file, constants.X_OK)
+      return statSync(file).isFile()
+    } catch { return false }
   })
 }
 
@@ -82,6 +94,9 @@ async function claude() {
 
 module.exports = { codexWindows, claudeWindows }
 if (require.main === module) {
-  Promise.all([codex().catch(() => "Check your connection and run codex login status."), claude()])
+  Promise.all([
+    installed("codex") ? codex().catch(() => "Check your connection and run codex login status.") : null,
+    installed("claude") ? claude() : null,
+  ])
     .then(results => console.log(JSON.stringify({ results, time: local.format(Date.now()) })))
 }
