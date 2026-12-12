@@ -1,0 +1,5 @@
+id = "rune-limits"
+name = "OpenCodeLimits"
+version = "0.1.0"
+contract = "1.15"
+description = "5-hour and weekly limits for Codex CLI and Claude Code"
