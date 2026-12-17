@@ -1,4 +1,5 @@
-const { spawn } = require("node:child_process")
+const { promisify } = require("node:util")
+const { execFile, spawn } = require("node:child_process")
 const { createInterface } = require("node:readline")
 const { statSync, accessSync, constants } = require("node:fs")
 const { readFile } = require("node:fs/promises")
@@ -19,6 +20,11 @@ function windowInfo(used, reset) {
 
 function codexWindows(data) {
   const limits = data.rateLimitsByLimitId?.codex ?? data.rateLimits
+  const monthly = [limits?.primary, limits?.secondary].find(v => v?.windowDurationMins === 43200)
+  if (monthly) {
+    const quota = windowInfo(monthly.usedPercent, monthly.resetsAt * 1000)
+    if (quota) return [{ ...quota, label: "30 days" }]
+  }
   return [300, 10080].map(minutes => {
     const w = [limits?.primary, limits?.secondary].find(v => v?.windowDurationMins === minutes)
     return windowInfo(w?.usedPercent, w?.resetsAt * 1000)
@@ -77,7 +83,15 @@ async function claude() {
   let token
   try {
     const dir = process.env.CLAUDE_CONFIG_DIR || join(homedir(), ".claude")
-    token = JSON.parse(await readFile(join(dir, ".credentials.json"), "utf8")).claudeAiOauth.accessToken
+    let credentials
+    if (process.platform === "darwin" && !process.env.CLAUDE_CONFIG_DIR) {
+      const result = await promisify(execFile)("/usr/bin/security",
+        ["find-generic-password", "-s", "Claude Code-credentials", "-w"], { timeout: 8000 })
+      credentials = result.stdout
+    } else {
+      credentials = await readFile(join(dir, ".credentials.json"), "utf8")
+    }
+    token = JSON.parse(credentials).claudeAiOauth.accessToken
   } catch { return login }
   if (!token) return login
   try {

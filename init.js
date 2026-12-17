@@ -4,8 +4,8 @@ const ui = require("@opencode/ui")
 function card(name, result) {
     const rows = [ui.text(name, { size: 15, weight: "medium" })]
     if (typeof result === "string") rows.push(ui.text(result, { wrap: true, w: "full", size: 13, color: "text-muted" }))
-    else ["5 hours", "Weekly"].forEach((label, index) => {
-        const item = result[index]
+    else result.forEach((item, index) => {
+        const label = item?.label || ["5 hours", "Weekly"][index]
         rows.push(ui.row({ w: "full", gap: 8, align: "center" }, [
             ui.text(label, { size: 13 }),
             ui.spacer({ grow: 1 }),
@@ -43,7 +43,7 @@ module.exports = plugin.defineWindow(ctx => {
         try {
             const child = proc.Spawn({
                 program: "/bin/sh", timeout: 22,
-                args: ["-c", 'PATH="$PATH:$HOME/.local/bin:/usr/local/bin"; export PATH; exec node "$1"',
+                args: ["-c", 'PATH="$PATH:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin"; export PATH; exec node "$1"',
                     "rune-limits", app.PluginDataDir() + "/worker.cjs"],
             })
             let result

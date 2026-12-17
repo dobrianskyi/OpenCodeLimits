@@ -35,3 +35,8 @@ test("only installed CLIs produce cards, including when login is needed", t => {
   rmSync(dir + "/codex")
   assert.deepEqual(run(), [false, true])
 })
+
+test("Codex Free reports a single 30-day limit", () => {
+  const primary = { usedPercent: 5, windowDurationMins: 43200 }
+  assert.deepEqual(codexWindows({ rateLimits: { primary } }), [{ left: 95, reset: null, label: "30 days" }])
+})

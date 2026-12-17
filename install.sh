@@ -1,7 +1,11 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")"
-root="${XDG_DATA_HOME:-$HOME/.local/share}/rune-opencode"
+case "$(uname -s)" in
+  Darwin) root="$HOME/Library/Application Support/rune-opencode" ;;
+  Linux) root="${XDG_DATA_HOME:-$HOME/.local/share}/rune-opencode" ;;
+  *) echo "Unsupported platform" >&2; exit 1 ;;
+esac
 plugin="$root/plugins/rune-limits"
 worker="$root/plugin-data/rune-limits"
 mkdir -p "$plugin/icons" "$worker"

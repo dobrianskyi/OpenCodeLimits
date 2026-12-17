@@ -1,10 +1,10 @@
 # OpenCodeLimits
 
-Плагин для Rune показывает, сколько осталось от пятичасового и недельного лимитов Codex и Claude Code и когда они сбросятся.
+Check remaining Codex and Claude Code usage and local reset times in the Rune sidebar. The plugin shows five-hour and weekly limits, or a single 30-day window for Codex plans that report one.
 
-## Установка на Linux
+## Install on Linux or macOS
 
-Нужны Rune с API плагинов 1.15+, Node.js 20+, Git. На новом компьютере войдите в Codex CLI, Claude Code или оба приложения. Плагин показывает только установленные CLI из PATH. Если нет ни одного, появится `No subscriptions detected`. Плагин использует местные сессии.
+Requires Rune plugin API 1.15+, Node.js 20+ and Git. Install and sign in to Codex CLI, Claude Code or both. Only CLIs available on `PATH` are shown. If neither is found, the plugin displays **No subscriptions detected**.
 
 ```sh
 git clone https://github.com/dobrianskyi/OpenCodeLimits.git
@@ -12,25 +12,28 @@ cd OpenCodeLimits
 ./install.sh
 ```
 
-Откройте Rune и включите «OpenCodeLimits» в Settings → Extensions → Plugins.
-Нажмите значок спидометра «OpenCodeLimits» вверху левой панели рядом с поиском или вызовите `/limits`.
+Enable **OpenCodeLimits** in Settings → Extensions → Plugins. Click the gauge next to the search button in the sidebar header or run `/limits`.
 
-## Обновление
+## Update
 
-В папке OpenCodeLimits выполните:
+From the checkout, run:
 
 ```sh
 git pull --ff-only
 ./install.sh
 ```
 
-Перезагрузите плагин в Settings → Extensions → Plugins.
+Reload the plugin in Settings → Extensions → Plugins.
 
-## Источники данных
+## Data sources
 
-Запросы идут при открытии и по кнопке «Refresh». Проценты показывают остаток, время сброса местное.
-Codex: локальный `codex app-server`, метод `account/rateLimits/read`. Если в Rune выбран другой аккаунт, показания относятся к CLI.
-Claude Code: локальная сессия из `$CLAUDE_CONFIG_DIR/.credentials.json` (по умолчанию ~/.claude) для запроса к https://api.anthropic.com/api/oauth/usage. При истечении сессии откройте Claude Code и выполните /usage. Этот интерфейс Anthropic может измениться.
-В окно Rune передаются только лимиты, время и диагностические сообщения.
+Opening the panel or clicking **Refresh** requests current usage. Percentages indicate the amount remaining. Reset times use the computer's local time zone.
 
-Проверка: `node --test test.cjs`, живой запрос: `node worker.cjs`.
+- **Codex:** The local `codex app-server` handles `account/rateLimits/read`. Usage belongs to the CLI account, which may differ from the account selected in Rune.
+- **Claude Code:** The worker uses the local Claude Code session to request `https://api.anthropic.com/api/oauth/usage`. On macOS it uses Keychain by default. On Linux or when `CLAUDE_CONFIG_DIR` is set, it reads `.credentials.json` from the Claude configuration directory (default `~/.claude`). If the session expires, open Claude Code and run `/usage` or `/login`. Anthropic may change this endpoint.
+
+The worker passes only usage data, timestamps and diagnostic messages to the Rune window.
+
+## Development
+
+Run `node --test test.cjs` for offline tests or `node worker.cjs` to query the signed-in accounts.
